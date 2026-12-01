@@ -1,10 +1,10 @@
 import common/adventofcode/local_data
-import gleam/erlang
 import gleam/http/request
 import gleam/httpc
 import gleam/io
 import gleam/result
 import gleam/string
+import input
 import simplifile
 
 fn local_session_file() -> String {
@@ -17,10 +17,10 @@ pub type SessionCookieError {
 
 pub fn get_session_or_ask_human() -> Result(String, SessionCookieError) {
   get_session_from_local_file()
-  |> result.then(check_session)
+  |> result.try(check_session)
   |> result.lazy_or(fn() {
     get_session_from_human_input()
-    |> result.then(check_session)
+    |> result.try(check_session)
     |> result.map(fn(s) {
       write_session_to_local_file(s)
       s
@@ -47,7 +47,7 @@ fn write_session_to_local_file(session: String) -> Nil {
 }
 
 fn get_session_from_human_input() -> Result(String, Nil) {
-  erlang.get_line(
+  input.input(
     "Session cookie missing or invalid. Go to `https://adventofcode.com` and use browser tools to get the session cookie, then paste here:\n",
   )
   |> result.replace_error(Nil)

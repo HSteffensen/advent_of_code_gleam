@@ -2,11 +2,11 @@ import common/adventofcode/advent_of_code
 import common/adventofcode/solution
 import gleam/dict.{type Dict}
 import gleam/int
-import gleam/io
 import gleam/list
 import gleam/result
 import gleam/set
 import gleam/string
+import gleam/yielder
 
 pub fn main() {
   solution.solve_advent(
@@ -43,7 +43,8 @@ fn change_sequence_gains(
   initial_secret: Int,
 ) -> Dict(#(Int, Int, Int, Int), Int) {
   let #(_, secrets) =
-    list.range(1, 2000)
+    yielder.range(1, 2000)
+    |> yielder.to_list
     |> list.map_fold(initial_secret, fn(secret, _) {
       let secret = next_secret(secret)
       #(secret, secret)

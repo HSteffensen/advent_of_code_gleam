@@ -11,9 +11,11 @@ import gleam/io
 import gleam/order
 import gleam/result
 import simplifile
+import tempo
 import tempo/date
 import tempo/datetime
 import tempo/duration
+import tempo/instant
 import tempo/time
 
 pub type AdventOfCodeError {
@@ -82,11 +84,11 @@ fn ensure_time_between_submissions() -> Nil {
       case datetime.from_string(time_string) {
         Error(_) -> Nil
         Ok(last_submission_time) -> {
-          let now = datetime.now_utc()
+          let now = instant.now()
           use <- bool.guard(
             date.compare(
               last_submission_time |> datetime.get_date,
-              now |> datetime.get_date,
+              now |> instant.as_local_date,
             )
               != order.Eq,
             Nil,
@@ -94,7 +96,7 @@ fn ensure_time_between_submissions() -> Nil {
           let time_since_submission =
             time.difference(
               last_submission_time |> datetime.get_time,
-              now |> datetime.get_time,
+              now |> instant.as_local_time,
             )
           let waiting_period = duration.seconds(61)
           let sleep_millis =
@@ -119,7 +121,7 @@ fn ensure_time_between_submissions() -> Nil {
 fn write_submission_time() -> Nil {
   simplifile.write(
     local_submission_time_file(),
-    datetime.now_utc() |> datetime.to_string,
+    instant.now() |> instant.format_utc(tempo.ISO8601Milli),
   )
   |> result.unwrap(Nil)
 }

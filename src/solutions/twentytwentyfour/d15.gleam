@@ -7,6 +7,7 @@ import gleam/io
 import gleam/list
 import gleam/result
 import gleam/string
+import gleam/yielder
 
 pub fn main() {
   solution.solve_advent(
@@ -31,10 +32,10 @@ fn warehouse_pretty_print(warehouse: Warehouse) -> Warehouse {
   let ys = warehouse.grid |> dict.keys |> list.map(fn(p) { p.y })
   let assert Ok(max_y) = ys |> list.reduce(int.max)
 
-  list.range(0, max_y)
-  |> list.map(fn(y) {
-    list.range(0, max_x)
-    |> list.map(fn(x) {
+  yielder.range(0, max_y)
+  |> yielder.map(fn(y) {
+    yielder.range(0, max_x)
+    |> yielder.map(fn(x) {
       let pos = Pos2d(x, y)
       case warehouse.robot == pos, warehouse.grid |> dict.get(pos) {
         True, Error(Nil) -> "@"
@@ -44,6 +45,7 @@ fn warehouse_pretty_print(warehouse: Warehouse) -> Warehouse {
         _, _ -> panic as "impossible warehouse printout"
       }
     })
+    |> yielder.to_list
     |> string.join("")
     |> io.println
   })
@@ -177,10 +179,10 @@ fn wide_warehouse_pretty_print(warehouse: Warehouse) -> Warehouse {
   let ys = warehouse.grid |> dict.keys |> list.map(fn(p) { p.y })
   let assert Ok(max_y) = ys |> list.reduce(int.max)
 
-  list.range(0, max_y)
-  |> list.map(fn(y) {
-    list.range(0, max_x)
-    |> list.map(fn(x) {
+  yielder.range(0, max_y)
+  |> yielder.map(fn(y) {
+    yielder.range(0, max_x)
+    |> yielder.map(fn(x) {
       let pos = Pos2d(x, y)
       case
         warehouse.robot == pos,
@@ -196,6 +198,7 @@ fn wide_warehouse_pretty_print(warehouse: Warehouse) -> Warehouse {
         _, _, _, _ -> panic as "impossible warehouse printout"
       }
     })
+    |> yielder.to_list
     |> string.join("")
     |> io.println
   })
@@ -306,7 +309,7 @@ fn move_wide_box_north_south(
     _, _, Ok(Wall), _ -> Error(Nil)
     Ok(Box), Error(Nil), Ok(Box), Error(Nil) ->
       move_wide_box_north_south(grid, up1left, is_north)
-      |> result.then(move_wide_box_north_south(_, up1right1, is_north))
+      |> result.try(move_wide_box_north_south(_, up1right1, is_north))
     Ok(Box), _, Ok(Box), _ -> panic as "impossible box 3"
     Ok(Box), Error(Nil), Error(Nil), _ ->
       move_wide_box_north_south(grid, up1left, is_north)
@@ -354,9 +357,9 @@ fn push_wide_box_east(
 ) -> Result(Dict(Pos2d, Entity), Nil) {
   let next_pos = pos |> position.step(position.East)
   let next_next_pos = next_pos |> position.step(position.East)
-  //   next_pos |> io.debug
-  //   next_next_pos |> io.debug
-  //   #(grid |> dict.get(next_pos), grid |> dict.get(next_next_pos)) |> io.debug
+  //   next_pos |> echo
+  //   next_next_pos |> echo
+  //   #(grid |> dict.get(next_pos), grid |> dict.get(next_next_pos)) |> echo
   case grid |> dict.get(next_pos), grid |> dict.get(next_next_pos) {
     Ok(Box), Error(Nil) -> {
       push_wide_box_east(grid, next_next_pos)

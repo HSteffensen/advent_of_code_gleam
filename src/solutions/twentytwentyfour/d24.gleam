@@ -4,7 +4,6 @@ import common/util
 import gleam/bool
 import gleam/dict.{type Dict}
 import gleam/int
-import gleam/io
 import gleam/list
 import gleam/result
 import gleam/string
@@ -170,11 +169,11 @@ fn solve_part_2(input: String) -> String {
   let xs = values |> dict.keys |> list.filter(string.starts_with(_, "x"))
   let ys = values |> dict.keys |> list.filter(string.starts_with(_, "y"))
   let x = vals_to_int(values, xs)
-  x |> int.to_base_string(2) |> io.debug
+  x |> int.to_base_string(2) |> echo
   let y = vals_to_int(values, ys)
-  y |> int.to_base_string(2) |> io.debug
-  { x + y } |> int.to_base_string(2) |> io.debug
-  run_system(values, gates) |> int.to_base_string(2) |> io.debug
+  y |> int.to_base_string(2) |> echo
+  { x + y } |> int.to_base_string(2) |> echo
+  run_system(values, gates) |> int.to_base_string(2) |> echo
 
   let test_input1 =
     "
@@ -275,11 +274,11 @@ stn AND ffg -> tnr
   let xs = values |> dict.keys |> list.filter(string.starts_with(_, "x"))
   let ys = values |> dict.keys |> list.filter(string.starts_with(_, "y"))
   let x = vals_to_int(values, xs)
-  x |> int.to_base_string(2) |> io.debug
+  x |> int.to_base_string(2) |> echo
   let y = vals_to_int(values, ys)
-  y |> int.to_base_string(2) |> io.debug
-  { x + y } |> int.to_base_string(2) |> io.debug
-  run_system(values, gates) |> int.to_base_string(2) |> io.debug
+  y |> int.to_base_string(2) |> echo
+  { x + y } |> int.to_base_string(2) |> echo
+  run_system(values, gates) |> int.to_base_string(2) |> echo
 
   swaps
   |> list.flat_map(fn(p) {

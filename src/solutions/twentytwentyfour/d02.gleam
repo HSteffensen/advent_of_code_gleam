@@ -3,6 +3,7 @@ import common/adventofcode/solution
 import gleam/int
 import gleam/list
 import gleam/string
+import gleam/yielder
 
 pub fn main() {
   solution.solve_advent(
@@ -73,8 +74,8 @@ fn solve_part_2(input: String) -> String {
 }
 
 fn each_removed(numbers: List(t)) -> List(List(t)) {
-  list.range(0, list.length(numbers))
-  |> list.map(fn(i) {
+  yielder.range(0, list.length(numbers))
+  |> yielder.map(fn(i) {
     numbers
     |> list.index_map(fn(x, j) { #(j, x) })
     |> list.filter_map(fn(x) {
@@ -85,4 +86,5 @@ fn each_removed(numbers: List(t)) -> List(List(t)) {
       }
     })
   })
+  |> yielder.to_list
 }

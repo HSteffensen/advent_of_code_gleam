@@ -7,6 +7,7 @@ import gleam/option
 import gleam/regexp
 import gleam/result
 import gleam/string
+import gleam/yielder
 
 pub fn main() {
   use _ <- result.try(solution.solve_advent(
@@ -90,8 +91,11 @@ fn solve_part_2_no_regex(input: String) -> String {
 fn parse_input_no_regex(input: String) -> List(MulInstruction) {
   let length = string.length(input)
   let input_list = input |> string.to_graphemes
-  list.range(0, length)
-  |> list.filter_map(fn(i) { parse_mul_instruction(input_list |> list.drop(i)) })
+  yielder.range(0, length)
+  |> yielder.filter_map(fn(i) {
+    parse_mul_instruction(input_list |> list.drop(i))
+  })
+  |> yielder.to_list
 }
 
 fn parse_mul_instruction(input: List(String)) -> Result(MulInstruction, Nil) {
@@ -117,7 +121,8 @@ fn parse_input_no_regex_2(input: String) -> List(MulInstruction) {
   let length = string.length(input)
   let input_list = input |> string.to_graphemes
   let #(_, parsed) =
-    list.range(0, length)
+    yielder.range(0, length)
+    |> yielder.to_list
     |> list.map_fold(True, fn(enabled, i) {
       let li = input_list |> list.drop(i)
       case enabled, parse_mul_instruction(li), parse_do(li), parse_dont(li) {

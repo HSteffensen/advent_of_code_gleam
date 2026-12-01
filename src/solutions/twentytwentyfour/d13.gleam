@@ -5,7 +5,7 @@ import gleam/bool
 import gleam/int
 import gleam/list
 import gleam/string
-import gleam_community/maths/arithmetics
+import gleam_community/maths
 
 pub fn main() {
   solution.solve_advent(
@@ -41,8 +41,8 @@ fn parse_input(input: String) -> List(ClawMachine) {
 
 fn find_cheapest_solve(machine: ClawMachine) -> Result(#(Int, Int), Nil) {
   let ClawMachine(Pos2d(ax, ay), Pos2d(bx, by), Pos2d(px, py)) = machine
-  let gcd_x = arithmetics.gcd(ax, bx)
-  let gcd_y = arithmetics.gcd(ay, by)
+  let gcd_x = maths.gcd(ax, bx)
+  let gcd_y = maths.gcd(ay, by)
   use <- bool.guard(px % gcd_x != 0 || py % gcd_y != 0, Error(Nil))
   let b_presses = {
     { { py * ax } - { px * ay } } / { { by * ax } - { bx * ay } }

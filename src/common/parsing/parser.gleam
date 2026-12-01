@@ -1,4 +1,3 @@
-import gleam/io
 import gleam/list
 import gleam/option.{type Option}
 import gleam/result
@@ -111,7 +110,7 @@ pub fn get_parsed_perfect(
 ) -> fn(String) -> Result(t, ParseStringError) {
   fn(input) {
     parser(input)
-    |> result.then(fn(p) {
+    |> result.try(fn(p) {
       case p {
         OngoingStringParser(result, "") -> Ok(result)
         OngoingStringParser(_, t) -> Error(Expected(t, ""))
@@ -125,5 +124,5 @@ pub fn get_parsed(parser: OngoingStringParser(t)) -> t {
 }
 
 pub fn main() {
-  io.debug("hello" |> literal("hell"))
+  echo "hello" |> literal("hell")()
 }

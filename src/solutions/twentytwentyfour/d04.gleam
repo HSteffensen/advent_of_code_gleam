@@ -7,6 +7,7 @@ import gleam/list
 import gleam/regexp
 import gleam/result
 import gleam/string
+import gleam/yielder
 
 pub fn main() {
   solution.solve_advent(
@@ -48,32 +49,36 @@ fn down_diagonals(input: String) -> List(String) {
   let assert Ok(width) = lines |> list.first |> result.map(list.length)
   let height = list.length(lines)
   let from_left =
-    list.range(0, height - 1)
-    |> list.map(fn(i) {
-      list.range(i, height - 1)
-      |> list.zip(list.range(0, width - 1))
-      |> list.map(fn(yx) {
+    yielder.range(0, height - 1)
+    |> yielder.map(fn(i) {
+      yielder.range(i, height - 1)
+      |> yielder.zip(yielder.range(0, width - 1))
+      |> yielder.map(fn(yx) {
         let #(y, x) = yx
         let assert Ok(line) = lines |> list.drop(y) |> list.first
         let assert Ok(c) = line |> list.drop(x) |> list.first
         c
       })
+      |> yielder.to_list
       |> string.join("")
     })
+    |> yielder.to_list
 
   let from_top =
-    list.range(1, width - 1)
-    |> list.map(fn(i) {
-      list.range(i, width - 1)
-      |> list.zip(list.range(0, height - 1))
-      |> list.map(fn(xy) {
+    yielder.range(1, width - 1)
+    |> yielder.map(fn(i) {
+      yielder.range(i, width - 1)
+      |> yielder.zip(yielder.range(0, height - 1))
+      |> yielder.map(fn(xy) {
         let #(x, y) = xy
         let assert Ok(line) = lines |> list.drop(y) |> list.first
         let assert Ok(c) = line |> list.drop(x) |> list.first
         c
       })
+      |> yielder.to_list
       |> string.join("")
     })
+    |> yielder.to_list
 
   list.append(from_left, from_top)
 }

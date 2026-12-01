@@ -12,6 +12,7 @@ import gleam/list
 import gleam/result
 import gleam/string
 import tempo/duration
+import tempo/instant
 
 pub fn solve_advent(
   puzzle: PuzzleId,
@@ -78,9 +79,9 @@ fn solve_advent_part(
   use <- bool.guard(!pass_examples, Ok(False))
   io.println("Passed all examples for part " <> part_string <> "!")
   io.println("Running solution for part " <> part_string <> ".")
-  let timer = duration.start_monotonic()
+  let timer_start = instant.now()
   let answer = solution(input)
-  let solution_time = timer |> duration.stop_monotonic()
+  let solution_time = instant.since(timer_start)
   io.println(
     "Took "
     <> float.to_string(

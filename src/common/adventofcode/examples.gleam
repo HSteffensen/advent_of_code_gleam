@@ -1,13 +1,13 @@
 import common/adventofcode/advent_of_code.{type PuzzleId, type PuzzlePart}
 import common/adventofcode/local_data
 import common/adventofcode/website
-import gleam/erlang
 import gleam/int
 import gleam/io
 import gleam/list
 import gleam/result
 import gleam/string
 import html_parser
+import input
 import simplifile
 
 pub type PuzzleExample {
@@ -142,7 +142,7 @@ fn get_examples_from_website_and_human(
     example_candidates
     |> list.filter_map(fn(candidate) {
       case
-        erlang.get_line(
+        input.input(
           "Possible example found:\n"
           <> candidate
           <> "\nIf this is an example, paste the corresponding correct answer. Else, press 'Enter':",
@@ -165,7 +165,7 @@ fn get_examples_from_website_and_human(
   let examples = case examples {
     [] ->
       case
-        erlang.get_line(
+        input.input(
           "No examples found. If there are truly no examples, ensure that the code can handle an empty input to give a '0' output and type 'yes':",
         )
       {

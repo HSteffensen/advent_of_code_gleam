@@ -8,6 +8,7 @@ import gleam/list
 import gleam/result
 import gleam/set.{type Set}
 import gleam/string
+import gleam/yielder
 import gleamy/priority_queue.{type Queue}
 
 pub fn main() {
@@ -64,7 +65,7 @@ fn solve_part_1(input: String) -> String {
   let input = parse_input(input)
   let assert Ok(max_dimension) =
     input |> list.flat_map(fn(p) { [p.x, p.y] }) |> list.reduce(int.max)
-  //   max_dimension |> io.debug
+  //   max_dimension |> echo
   let walls =
     input
     |> list.take(case max_dimension {
@@ -111,12 +112,12 @@ fn first_blocking_byte(walls_list: List(Pos2d)) -> Int {
       )
     })
   let assert Ok(answer) =
-    list.range(1, walls_list |> list.length)
-    |> list.filter(fn(n) {
+    yielder.range(1, walls_list |> list.length)
+    |> yielder.filter(fn(n) {
       let walls = walls_list |> list.take(n) |> set.from_list
       pathfind(walls, dict.new(), queue, max_dimension) |> result.is_error
     })
-    |> list.reduce(int.min)
+    |> yielder.reduce(int.min)
   answer
 }
 

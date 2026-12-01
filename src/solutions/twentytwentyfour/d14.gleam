@@ -7,6 +7,7 @@ import gleam/io
 import gleam/list
 import gleam/set
 import gleam/string
+import gleam/yielder
 
 pub fn main() {
   solution.solve_advent(
@@ -44,7 +45,11 @@ fn parse_input(input: String) -> #(Pos2d, List(Robot)) {
   }
 }
 
-fn step_robots(robots: List(Robot), steps: Int, room_size: Pos2d) -> List(Robot) {
+fn step_robots(
+  robots: List(Robot),
+  steps: Int,
+  room_size: Pos2d,
+) -> List(Robot) {
   robots
   |> list.map(fn(r) {
     let assert Ok(new_x) =
@@ -82,17 +87,19 @@ fn solve_part_1(input: String) -> String {
 
 fn pretty_print(robots: List(Robot), room_size: Pos2d) -> List(Robot) {
   let positions = robots |> list.map(fn(r) { r.pos }) |> set.from_list
-  list.range(0, room_size.y - 1)
-  |> list.map(fn(y) {
-    list.range(0, room_size.x - 1)
-    |> list.map(fn(x) {
+  yielder.range(0, room_size.y - 1)
+  |> yielder.map(fn(y) {
+    yielder.range(0, room_size.x - 1)
+    |> yielder.map(fn(x) {
       case positions |> set.contains(Pos2d(x, y)) {
         False -> " "
         True -> "X"
       }
     })
+    |> yielder.to_list
     |> string.join("")
   })
+  |> yielder.to_list
   |> string.join("\n")
   |> io.println
   robots
@@ -101,8 +108,8 @@ fn pretty_print(robots: List(Robot), room_size: Pos2d) -> List(Robot) {
 fn solve_part_2(input: String) -> String {
   use <- bool.guard(input == "", "0")
   let #(room_size, robots) = parse_input(input)
-  list.range(1, 1000)
-  |> list.fold(robots, fn(r, step) {
+  yielder.range(1, 1000)
+  |> yielder.fold(robots, fn(r, step) {
     io.println("step " <> int.to_string(step))
     step_robots(r, 1, room_size) |> pretty_print(room_size)
   })

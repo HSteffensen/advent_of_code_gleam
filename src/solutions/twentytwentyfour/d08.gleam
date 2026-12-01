@@ -5,6 +5,7 @@ import gleam/int
 import gleam/list
 import gleam/result
 import gleam/string
+import gleam/yielder
 
 pub fn main() {
   solution.solve_advent(
@@ -70,12 +71,13 @@ fn antinodes_2(
   let #(bx, by) = b
   let dx = bx - ax
   let dy = by - ay
-  list.range(0, iterations - 1)
-  |> list.map(fn(i) { #(ax - i * dx, ay - i * dy) })
-  |> list.append(
-    list.range(0, iterations - 1)
-    |> list.map(fn(i) { #(bx + i * dx, by + i * dy) }),
+  yielder.range(0, iterations - 1)
+  |> yielder.map(fn(i) { #(ax - i * dx, ay - i * dy) })
+  |> yielder.append(
+    yielder.range(0, iterations - 1)
+    |> yielder.map(fn(i) { #(bx + i * dx, by + i * dy) }),
   )
+  |> yielder.to_list
 }
 
 fn inside_bounds(

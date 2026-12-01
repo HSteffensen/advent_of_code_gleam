@@ -2,7 +2,6 @@ import common/adventofcode/advent_of_code
 import common/adventofcode/solution
 import gleam/bool
 import gleam/int
-import gleam/io
 import gleam/list
 import gleam/result
 import gleam/string
@@ -88,12 +87,12 @@ fn pretty_print_instruction(instruction: Int, arg: Int) -> String {
 }
 
 fn step_program(program: Program) -> Result(Program, Nil) {
-  use #(opcode, arg) <- result.try(case
-    program.instructions |> list.drop(program.pointer)
-  {
-    [a, b, ..] -> Ok(#(a, b))
-    _ -> Error(Nil)
-  })
+  use #(opcode, arg) <- result.try(
+    case program.instructions |> list.drop(program.pointer) {
+      [a, b, ..] -> Ok(#(a, b))
+      _ -> Error(Nil)
+    },
+  )
   let new_program = case opcode {
     0 ->
       // adv
@@ -292,7 +291,7 @@ fn find_quine(program: Program) -> Int {
           |> result.map(string.pad_start(_, 64, "0")),
         common_prefix_length,
       )
-      |> io.debug
+      |> echo
       Nil
     }
     False -> Nil
@@ -309,7 +308,7 @@ fn solve_part_2(input: String) -> String {
   let program_length = program.instructions |> list.length
   let min_input =
     1 |> int.bitwise_shift_left({ { program_length - 1 } * 3 } - 1)
-  min_input |> io.debug
+  min_input |> echo
   let answer =
     find_quine(
       Program(program.instructions, 0, min_input, program.b, program.c, []),
@@ -320,7 +319,7 @@ fn solve_part_2(input: String) -> String {
       |> result.map(string.pad_start(_, 64, "0")),
     16,
   )
-  |> io.debug
+  |> echo
   answer
   |> int.to_string
 }
